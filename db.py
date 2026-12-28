@@ -5,8 +5,9 @@ from flask import current_app, g
 
 def get_db():
     if "db" not in g:
-        options = dict(current_app.config["DB"], autocommit=True,
-                       cursorclass=pymysql.cursors.DictCursor)
+            options = dict(current_app.config["DB"], autocommit=True,
+                      cursorclass=pymysql.cursors.DictCursor,
+                      init_command="SET time_zone = '+05:30'")
         if current_app.config["DB_SSL_CA"]:
             options["ssl"] = {"ca": current_app.config["DB_SSL_CA"]}
         g.db = pymysql.connect(**options)
