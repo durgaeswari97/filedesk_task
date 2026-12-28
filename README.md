@@ -74,4 +74,4 @@ Open http://127.0.0.1:5000/signup
 - The test download is a generated text file.
 - Filenames use the user's name plus a random suffix to prevent overwrites.
 - Uploaded files persist across redeploys only if a volume is attached at
- - Uploaded files are stored on a Railway volume mounted at /data.
+  - Uploaded files are stored on a Railway volume mounted at /data.
