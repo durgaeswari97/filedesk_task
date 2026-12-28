@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block body %}
+<h1>Create your account</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="name" value="{{ form.name }}" minlength="2" maxlength="100" required></label>
+  <label>Age <input type="number" name="age" value="{{ form.age }}" min="1" max="120" required></label>
+  <label>Address <textarea name="address" minlength="5" maxlength="255" required>{{ form.address }}</textarea></label>
+  <label>Email <input type="email" name="email" value="{{ form.email }}" maxlength="150" required></label>
+  <label>Mobile number <input type="tel" name="mobile" value="{{ form.mobile }}" pattern="\+?[0-9]{10,15}" title="10 to 15 digits" required></label>
+  <label>Password <input type="password" name="password" minlength="8" maxlength="128" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" title="8+ characters with a letter and a number" required></label>
+  <button>Sign up</button>
+</form>
+<p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endblock %}
