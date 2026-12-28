@@ -1,28 +1,77 @@
 # FileDesk
-Flask + MySQL app: sign-up, login, dashboard, file upload and download.
+
+A full-stack web app built with Flask and MySQL, with an HTML, CSS and JavaScript frontend.
+
+**Live application:** https://filedesktask-production.up.railway.app
+
+## Features
+- Sign-up with name, age, address, email, mobile number and password
+- Login and logout
+- Test file download
+- Upload of up to two PDF, PNG or JPEG files
+- Upload details (filename, type, time and user) stored in MySQL
+
+## Security
+- Passwords are stored as salted hashes
+- Parameterised SQL queries
+- CSRF protection on all forms
+- Server-side input validation
+- File type checked by both extension and file signature
+- 5 MB upload limit
+
+## Project structure
+```
+app.py          Application setup and error handling
+auth.py         Sign-up, login and logout
+files.py        Dashboard, upload and download
+db.py           MySQL connection and queries
+config.py       Settings from environment variables
+schema.sql      Database tables
+templates/      HTML pages
+static/         CSS and JavaScript
+```
 
 ## Local setup
-1. `python -m venv venv`, then `source venv/bin/activate` (Windows: `venv\Scripts\activate`)
-2. `pip install -r requirements.txt`
-3. `mysql -u root -p -e "CREATE DATABASE webapp"`
-4. `mysql -u root -p webapp -e "source schema.sql"`
-5. Copy `.env.example` to `.env` and fill it in.
-6. `python app.py`, then open http://127.0.0.1:5000
+Requirements: Python 3.10+ and MySQL Server.
 
-## Hosting (Render + Aiven MySQL)
-1. Create a MySQL service on Aiven. Run `schema.sql` on it and download its CA certificate.
-2. On Render, create a Web Service from this repository.
-   - Build: `pip install -r requirements.txt`
-   - Start: `gunicorn app:app`
-3. Add the variables from `.env.example`, with `COOKIE_SECURE=1`.
-4. Add the certificate as a secret file `ca.pem` and set `DB_SSL_CA=/etc/secrets/ca.pem`.
+1. Clone the repository and open its folder.
+2. Create and activate a virtual environment:
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate          # Windows
+   source .venv/bin/activate       # macOS or Linux
+   ```
+3. Install the dependencies:
+   ```
+   pip install -r requirements.txt
+   ```
 
-Deployed link: _add yours here_
+## Database setup
+1. Log in with `mysql -u root -p`, then run:
+   ```sql
+   CREATE DATABASE webapp;
+   USE webapp;
+   source schema.sql
+   ```
+2. Copy `.env.example` to `.env`, then set `SECRET_KEY` and `DB_PASSWORD`.
+
+## Run
+```
+python app.py
+```
+Open http://127.0.0.1:5000/signup
+
+## Hosting (Railway)
+- The app is deployed from GitHub with the start command
+  `gunicorn app:app --bind 0.0.0.0:8080`
+- The database is Railway MySQL, with tables created from `schema.sql`
+- Variables: `SECRET_KEY`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`,
+  `DB_NAME`, `UPLOAD_DIR`, `COOKIE_SECURE=1`, `PORT=8080`
 
 ## Assumptions
-- Email is the login ID and is unique.
-- At least one of the two upload fields must be filled. Total limit is 5 MB.
+- Email is the login ID and must be unique.
+- At least one of the two upload fields must be filled.
 - The test download is a generated text file.
-- Filenames use the logged-in name plus a random suffix to prevent overwrites.
-- On a host with temporary disk (such as Render's free tier), uploaded files are lost
-  on restart or redeploy, while their database records remain.
+- Filenames use the user's name plus a random suffix to prevent overwrites.
+- Uploaded files persist across redeploys only if a volume is attached at
+ - Uploaded files are stored on a Railway volume mounted at /data.
